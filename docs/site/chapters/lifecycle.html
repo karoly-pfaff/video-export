@@ -1,0 +1,88 @@
+<section id="lifecycle">
+  <p class="eyebrow">HOST INTEGRATION</p>
+  <h2>Progress, cancellation and resource ownership</h2>
+  <!-- RECIPE:lifecycle -->
+  <p>
+    The host creates the AbortController, passes its signal through capture and export, and calls
+    abort() when cancelled. The producer owns arbitrary pending source work. The SDK invokes and
+    observes iterator.return() without waiting forever for uncooperative host code; it kills and
+    reaps its own native child processes.
+  </p>
+  <p>
+    Progress stages are preflight, encoding, verifying and publishing. Notifications contain
+    acceptedFrames, encodedFrames and totalFrames. Keep callbacks synchronous; update state or
+    enqueue host work rather than return an async promise. No callback runs after atomic
+    publication, and late abort cannot reclassify an already published file.
+  </p>
+  <p>
+    The result includes outputPath, byteLength, width/height, exact rational frameRate, decoded
+    frameCount, stream durations/start times, sampleRate/channels, encoder selection/preflight
+    evidence and tool identities. cleanupComplete=false reports leftover owned staging while
+    preserving a successful destination. Only SDK staging is cleaned; caller directories and
+    existing/racing output files are never removed or overwritten.
+  </p>
+</section>
+<section id="errors">
+  <h2>Errors and retries</h2>
+  <p>
+    Catch VideoExportError and inspect its stable code. For image comparison failures,
+    ImageVerificationError also contains the zero-based frameIndex and normalized imageError.
+    Backend causes can contain local diagnostics; retain them only in host-controlled logging.
+    Library code does not print or terminate the process.
+  </p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Host response</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>invalid-request / invalid-frame</td>
+          <td>Correct configuration, input geometry, packet order, bytes or soundtrack bounds.</td>
+        </tr>
+        <tr>
+          <td>tool-unavailable / encoder-unavailable</td>
+          <td>
+            Check installed tools and selected profile; capability preflight may be rerun before a
+            fresh producer.
+          </td>
+        </tr>
+        <tr>
+          <td>hardware-encode-failed</td>
+          <td>
+            Offer an explicit host retry with software and a new replayable source. Never silently
+            replay captured work.
+          </td>
+        </tr>
+        <tr>
+          <td>output-exists</td>
+          <td>Choose a new path. The existing or racing destination is preserved.</td>
+        </tr>
+        <tr>
+          <td>insufficient-space</td>
+          <td>Free space or select another destination.</td>
+        </tr>
+        <tr>
+          <td>verification-failed</td>
+          <td>Keep the failed result unpublished and inspect safe diagnostics.</td>
+        </tr>
+        <tr>
+          <td>cancelled</td>
+          <td>Report the explicit cancellation; do not show it as a completed export.</td>
+        </tr>
+        <tr>
+          <td>export-failed</td>
+          <td>Report the failed operation and retain its host-controlled cause.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Automatic software fallback happens only in preflight. A runtime hardware failure never
+    reconsumes an iterator. Host retry requires a fresh immutable request and replayable source.
+    Atomic publication uses a same-volume hard link and never replaces caller data, including races.
+  </p>
+</section>

@@ -1,0 +1,37 @@
+<section id="preflight">
+  <p class="eyebrow">CAPABILITIES</p>
+  <h2>Preflight and safe cache reuse</h2>
+  <p>
+    <code>inspectEncoders(tools, signal, cache?)</code> reads actual tool version/configuration
+    identities and encoder listings, then qualifies listed libx264/QSV implementations. An encoder
+    name appearing in a list is not proof it works.
+    <code>qualifyVideoEncoder(request, signal)</code> additionally checks exact geometry, cadence,
+    preferences and SSIM before capture begins; it never opens the producer.
+  </p>
+  <!-- RECIPE:preflight -->
+  <p>
+    Attach one returned cache handle to requests in a sequential batch, including the preflight and
+    encoding calls. environmentIdentity must identify the actual native runtime/shared-library
+    environment. For QSV reuse, additionally supply hardwareIdentity from the real
+    adapter/driver/runtime revision. Without it, hardware probes stay live.
+  </p>
+  <dl class="definitions">
+    <dt>ttlMs</dt>
+    <dd>Default 30000 ms, maximum 60000 ms. Expiry does not slide on a hit.</dd>
+    <dt>maximumEntries</dt>
+    <dd>Default 32, maximum 64; oldest entries are evicted.</dd>
+    <dt>clear()</dt>
+    <dd>Invalidates retained entries and in-flight results that finish later.</dd>
+  </dl>
+  <p>
+    Only successful completed probes are cached. Canonical executable paths/stat identities, fresh
+    tool version/configuration digests, all requested profile fields and encoder options bind cache
+    keys. Version and encoder-list commands still run on hits. Missing executable identity bypasses
+    reuse. Concurrent misses do not share promises or cancellation.
+  </p>
+  <p>
+    Runtime encoder/tool/output-verification failures clear the request handle. Every export retains
+    input validation, final file verification and no-overwrite publication. A cache hit is not a
+    performance guarantee or permission to skip correctness checks.
+  </p>
+</section>

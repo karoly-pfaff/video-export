@@ -1,0 +1,182 @@
+<section id="encoding">
+  <p class="eyebrow">ENCODING</p>
+  <h2>RGBA frames to MP4</h2>
+  <p>
+    This complete recipe generates thirty synthetic 320×180 frames. Supply absolute native
+    tool/output paths and an AbortSignal. The host can replace the producer with captured frames
+    while retaining the same packet contract.
+  </p>
+  <!-- RECIPE:encodeRgba -->
+  <p>
+    RGBA8 is tightly packed, width × height × 4 bytes, ordered R,G,B,A. Omitted or
+    <code>straight</code> alpha composites over the RGB background, black by default. Explicit
+    <code>opaque</code> accepts already composed RGB colors, ignores alpha bytes/background and
+    skips alpha handling. The MP4 is opaque.
+  </p>
+  <h3>PNG streams and explicit sequences</h3>
+  <p>
+    A stream yields <code>{ index, bytes }</code>; a sequence supplies absolute paths in exact
+    order. Filenames are never sorted or globbed. Both validate the PNG signature, matching
+    geometry, CRCs and single-image envelope; animation and trailing content are rejected.
+  </p>
+  <!-- RECIPE:pngInputs -->
+  <p>
+    Indices are zero-based, consecutive and exact: missing, extra, duplicate or out-of-order packets
+    fail. Keep each packet immutable until the next producer pull. Only one frame is pulled,
+    copied/normalized and written with backpressure at a time; no prefetch is performed. Honor
+    cancellation in the producer and release its own source resources.
+  </p>
+</section>
+<section id="settings">
+  <h2>Request fields, units and defaults</h2>
+  <div class="table-scroll">
+    <table>
+      <caption>
+        EncodeVideoRequest
+      </caption>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Contract</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>tools</td>
+          <td>Absolute ffmpeg/ffprobe paths, no embedded NUL. Executables belong to the host.</td>
+        </tr>
+        <tr>
+          <td>width, height</td>
+          <td>Positive even integers, 2–16384 per axis. Decoded frame limit: 128 MiB RGBA.</td>
+        </tr>
+        <tr>
+          <td>frameRate</td>
+          <td>
+            Positive safe integer numerator/denominator. Reduced components must fit signed 32-bit
+            FFmpeg time bases. Use reduceFrameRate; no fps rounding.
+          </td>
+        </tr>
+        <tr>
+          <td>frameCount</td>
+          <td>
+            Positive safe integer and exact EOF. Rational frame ticks and estimated output space
+            must remain safely representable.
+          </td>
+        </tr>
+        <tr>
+          <td>input</td>
+          <td>rgba-stream, png-stream or png-sequence. Maximum PNG: 64 MiB.</td>
+        </tr>
+        <tr>
+          <td>outputPath</td>
+          <td>Absolute .mp4 path, new destination. Same-volume hard-link support is required.</td>
+        </tr>
+        <tr>
+          <td>audio</td>
+          <td>
+            Optional absolute local path and nonnegative offsetSeconds (default 0). Uses the first
+            audio stream; trims to exact video duration.
+          </td>
+        </tr>
+        <tr>
+          <td>encoding</td>
+          <td>
+            Default h264-aac-v1, high quality, balanced speed, automatic encoder.
+            createEncodingPreferences validates partial overrides.
+          </td>
+        </tr>
+        <tr>
+          <td>threads</td>
+          <td>
+            Software video threads: integer 1–8, default 2. Legacy settings retain their fixed
+            thread policy.
+          </td>
+        </tr>
+        <tr>
+          <td>background</td>
+          <td>
+            RGB tuple of integers 0–255, default black. Ignored only for explicitly opaque RGBA.
+          </td>
+        </tr>
+        <tr>
+          <td>onProgress</td>
+          <td>
+            Optional synchronous callback; return void. Thenables and callback errors reject before
+            publication.
+          </td>
+        </tr>
+        <tr>
+          <td>preflightCache</td>
+          <td>
+            Optional in-process handle created by createEncoderPreflightCache; do not persist it in
+            project data.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Duration is <code>frameCount × denominator / numerator</code> seconds. Use frameDurationSeconds
+    for safe tick accounting and formatFrameRate for FFmpeg's rational text. Insufficient soundtrack
+    duration is rejected within one video frame plus one AAC packet (1024/48000 s); source audio
+    metadata is probed without counting decoded audio frames.
+  </p>
+  <h3>Quality and encoder policy</h3>
+  <p>
+    Default preferences are high quality, balanced CPU speed and automatic encoder selection.
+    Optional audio uses an absolute path and offsetSeconds ≥0, default zero, selecting its first
+    audio stream.
+  </p>
+  <p>
+    Output is H.264/yuv420p MP4 with optional AAC 320 kb/s at 48 kHz. Quality is
+    compact/high/maximum; CPU speed balanced/thorough selects medium/slow. Automatic mode can select
+    qualified Intel QSV and fall back to software during preflight only. Explicit intel-qsv requires
+    successful hardware/CQP and exact-profile qualification. No runtime retry replays a consumed
+    producer.
+  </p>
+  <p>
+    The explicit legacy-libx264-v1 recipe retains fast/CRF18, two threads, maxrate20M/bufsize40M and
+    AAC192. No legacy snapshot is silently converted. NVENC, AMF and VideoToolbox are outside the
+    qualified encoder set.
+  </p>
+</section>
+<section id="quality-profiles">
+  <h2>Qualified profile values</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Quality</th>
+          <th>Software CRF</th>
+          <th>QSV quantizer</th>
+          <th>Minimum preflight SSIM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>compact</td>
+          <td>23</td>
+          <td>24</td>
+          <td>0.95</td>
+        </tr>
+        <tr>
+          <td>high</td>
+          <td>18</td>
+          <td>18</td>
+          <td>0.98</td>
+        </tr>
+        <tr>
+          <td>maximum</td>
+          <td>16</td>
+          <td>14</td>
+          <td>0.99</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    QSV must prove hardware CQP mode and matching target usage. These values define the current
+    versioned recipes; they are not guaranteed output bitrates or cross-machine performance
+    promises.
+  </p>
+</section>

@@ -1,0 +1,57 @@
+<section id="verification">
+  <p class="eyebrow">CONTENT CHECKS</p>
+  <h2>Verify an existing video before host publication</h2>
+  <p>
+    <code>verifyVideoFile</code> checks a host-encoded H.264/yuv420p MP4 with AAC 48 kHz audio.
+    Supply expected geometry, exact frame rate/count, ordered RGB24 16×9 reference fingerprints (432
+    bytes per frame) and source audio. Reference bytes are snapshotted before awaiting tools.
+  </p>
+  <!-- RECIPE:verification -->
+  <p>
+    Supported bounds are 108000 reference frames and 1800 seconds of source audio. The source audio
+    path is local/absolute; durationSeconds is in seconds and format is an optional mp3/wav hint. If
+    encoding used an audio offset, prepare the reference audio for exactly that selected interval;
+    verification starts at reference sample zero.
+  </p>
+  <p>
+    FFprobe reads bounded stream/container metadata without frame decoding. One streaming FFmpeg
+    video decode, limited to two video threads, supplies original integer-PTS timestamps and every
+    image fingerprint together. Actual count, exact cadence, stream/codec/rate/duration/origin,
+    missing or malformed timing and every image remain checked. No timestamp reset or frame-rate
+    conversion is applied.
+  </p>
+  <p>
+    Source/output audio are independently decoded to identically filtered mono 8 kHz PCM. Three
+    correlation anchors compare the strongest source window in each third; silent windows are
+    explicit. Non-finite samples are rejected. Correlation must reach 0.9 and lag stay within one
+    video frame. Image comparison uses a 0.04 normalized error threshold and rejects effectively
+    black decoded output.
+  </p>
+  <p>
+    The low-level createImageFingerprintVerifier accepts ordered RGB chunks when the host already
+    owns decoding. decodeVerificationAudio returns bounded finite PCM; its duration option is
+    seconds, maximum 1800. verifyAudioSamples checks sample-length tolerance, silence and
+    correlation; its sample arrays must use the same 8 kHz/high-pass preparation. Full
+    verifyVideoFile additionally enforces the video-frame audio-lag limit.
+  </p>
+  <div class="callout">
+    Verification is read-only and does not publish or modify source/output files. The host owns
+    final publication and must not publish a rejected result.
+  </div>
+</section>
+<section id="verification-results">
+  <h2>Interpret verification results</h2>
+  <p>
+    Every decoded fingerprint is compared with a normalized mean absolute RGB error limit of 0.04.
+    Missing/extra frames, invalid timestamps or entirely dark captured output fail.
+    ImageVerificationError preserves zero-based frameIndex and imageError for host diagnostics. Keep
+    direct-verifier reference bytes unchanged until finish().
+  </p>
+  <p>
+    Audio correlation uses identically filtered mono 8000 Hz samples and the strongest one-second
+    window in each third. Results report sourceStartSeconds, lagSeconds, correlation and an explicit
+    silent flag. Non-finite samples and mismatched content reject; non-silent correlation must be at
+    least 0.9. Full verifyVideoFile additionally bounds audio lag to one video frame. The standalone
+    comparison returns anchors so its caller can enforce its own timing contract.
+  </p>
+</section>

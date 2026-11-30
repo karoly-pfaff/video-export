@@ -1,0 +1,8 @@
+node_modules/
+build/
+/coverage/
+.local/
+artifacts/
+/verification/
+
+docs/site/build/

@@ -1,0 +1,83 @@
+<section id="overview" class="hero">
+  <p class="eyebrow">NODE.JS · ELECTRON</p>
+  <h1>Video Export SDK</h1>
+  <p class="lead">
+    Encode ordered PNG or RGBA frames and an optional soundtrack into a verified H.264 MP4. The host
+    supplies FFmpeg and FFprobe; the library owns bounded input, backpressure, cancellation and
+    atomic publication.
+  </p>
+  <div class="hero-links">
+    <a class="primary-link" href="#encoding">Encode your first frames</a
+    ><a href="#reference">Browse the API</a>
+  </div>
+  <div class="callout">
+    Use Node.js ≥24.18.1 &lt;25 or Electron's Node/main process. Capture and rendering belong to
+    your application. This package has no browser encoder, GPU, renderer or application-project
+    dependency.
+  </div>
+</section>
+<section id="installation">
+  <h2>Install and integrate</h2>
+  <pre><code>npm install @karoly-pfaff/video-export@__PACKAGE_VERSION__</code></pre>
+  <p>
+    The package registry is GitHub Packages. Configure your scope and read credentials when
+    required. An unpublished candidate can be installed from its local archive:
+  </p>
+  <pre><code>@karoly-pfaff:registry=https://npm.pkg.github.com
+npm install /absolute/path/video-export.tgz</code></pre>
+  <p>
+    Provide absolute paths to compatible FFmpeg/FFprobe executables. Software encoding requires
+    libx264, raw RGBA and AAC support; PNG normalization uses pngjs. The host installs/distributes
+    native tools and owns their licenses. The SDK's own code is MIT. It does not download tools.
+  </p>
+  <p>
+    On Electron, call the SDK in the main process or a Node worker; the renderer submits bounded
+    work through the host's bridge. Map renderer shutdown/cancellation to one AbortController. Keep
+    FFmpeg and FFprobe from the same compatible build.
+  </p>
+</section>
+<section id="planner">
+  <h2>Request planner</h2>
+  <p>
+    Choose a profile to generate a settings object for a roughly ten-second export. This runs
+    entirely locally and creates no video. Integer frame counts determine the actual duration at
+    fractional frame rates.
+  </p>
+  <form id="request-planner" class="playground-controls">
+    <label
+      >Resolution<select id="planner-size">
+        <option value="1280x720">720p</option>
+        <option value="1920x1080" selected>1080p</option>
+        <option value="3840x2160">4K</option>
+      </select></label
+    ><label
+      >Frame rate<select id="planner-rate">
+        <option value="24/1">24 fps</option>
+        <option value="30/1" selected>30 fps</option>
+        <option value="30000/1001">29.97 fps</option>
+        <option value="60/1">60 fps</option>
+      </select></label
+    ><label
+      >Quality<select id="planner-quality">
+        <option>compact</option>
+        <option selected>high</option>
+        <option>maximum</option>
+      </select></label
+    ><label
+      >CPU speed<select id="planner-speed">
+        <option selected>balanced</option>
+        <option>thorough</option>
+      </select></label
+    ><label
+      >Encoder<select id="planner-mode">
+        <option selected>automatic</option>
+        <option>software</option>
+        <option>intel-qsv</option>
+      </select></label
+    >
+  </form>
+  <p id="planner-status" class="muted" aria-live="polite"></p>
+  <div class="snippet">
+    <pre><button type="button" class="copy-button" data-copy>Copy</button><code id="planner-code">Enable JavaScript to generate settings. All API reference and recipes below remain readable without it.</code></pre>
+  </div>
+</section>

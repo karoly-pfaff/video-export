@@ -1,0 +1,6 @@
+node_modules/
+build/
+/coverage/
+.local/
+artifacts/
+pnpm-lock.yaml

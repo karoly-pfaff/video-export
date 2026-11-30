@@ -1,0 +1,33 @@
+<section id="reference">
+  <p class="eyebrow">PUBLIC CONTRACT</p>
+  <h2>Complete API reference</h2>
+  <p>
+    The entries below are generated from the package's built public TypeScript declarations,
+    including inherited fields and resolved preference types. Functions, classes, exported schemas
+    and types use the same root import:
+  </p>
+  <pre><code>import { encodeVideo, verifyVideoFile } from '@karoly-pfaff/video-export';</code></pre>
+  <label class="reference-filter" for="api-search"
+    >Find an API or field<input
+      id="api-search"
+      type="search"
+      placeholder="For example: EncoderProbeRequest, cleanupComplete, frameRate"
+  /></label>
+  <p id="api-search-status" class="muted" aria-live="polite">All API entries are shown.</p>
+  <!-- API_REFERENCE -->
+</section>
+<section id="compatibility">
+  <h2>Runtime compatibility and licensing</h2>
+  <p>
+    The package targets Node.js 24.18.1–24.x and Electron's Node process with host-provided native
+    tools. Windows synthetic software encoding/verification is qualified locally. macOS/Linux,
+    hardware encoders and Electron installers require their own host qualification; this guide does
+    not claim those runs occurred.
+  </p>
+  <p>
+    Own code is MIT. pngjs and Zod retain their own licenses. The host supplies FFmpeg/FFprobe and
+    their build-specific notices. Native executables are not redistributed by this library. No
+    private media, account or mandatory subscription is part of the examples. This guide needs no
+    CDN, analytics, external fonts or runtime network.
+  </p>
+</section>

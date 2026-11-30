@@ -1,0 +1,22 @@
+{
+  "entry": [
+    "sources/index.ts",
+    "sources/**/*.test.ts",
+    "tests/integration/**/*.test.ts",
+    "tests/integration/consumer/smoke.mjs",
+    "examples/rgba-stream.ts",
+    "examples/png-stream.ts",
+    "examples/png-sequence.ts",
+    "scripts/**/*.test.mjs",
+    "tests/integration/consumer/types.ts",
+    "docs/site/sources/interface.ts",
+    "docs/site/recipes/*.ts",
+  ],
+  "project": [
+    "examples/**/*.ts",
+    "sources/**/*.ts",
+    "tests/**/*.ts",
+    "scripts/**/*.mjs",
+    "docs/site/**/*.ts",
+  ],
+}

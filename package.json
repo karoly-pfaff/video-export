@@ -1,0 +1,79 @@
+{
+  "name": "@karoly-pfaff/video-export",
+  "version": "0.1.0",
+  "description": "Independent ordered frame/audio-to-MP4 encoding for Node.js and Electron.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Károly Pfaff",
+  "engines": {
+    "node": ">=24.18.1 <25"
+  },
+  "packageManager": "pnpm@10.34.7",
+  "files": [
+    "build",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "docs/*.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "import": "./build/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "pngjs": "7.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.2",
+    "@vitest/coverage-v8": "5.0.5",
+    "eslint": "10.13.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-sonarjs": "4.2.0",
+    "globals": "17.13.0",
+    "jscpd": "5.0.14",
+    "knip": "6.31.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.2",
+    "vitest": "5.0.5",
+    "@types/pngjs": "6.0.5"
+  },
+  "scripts": {
+    "build": "node scripts/clean-build.mjs && tsc -p tsconfig.build.json && tsc -p tsconfig.examples.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.examples.json --noEmit && tsc -p tsconfig.documentation.json --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "format:check": "prettier --config prettier.config.mjs --check .",
+    "format": "prettier --config prettier.config.mjs --write .",
+    "lint:code": "eslint --config eslint.config.mjs . --max-warnings 0",
+    "lint:duplicates": "jscpd --config jscpd.json --no-colors --no-tips",
+    "lint:dead-code": "knip --config knip.jsonc --no-progress --treat-config-hints-as-errors --treat-tag-hints-as-errors",
+    "test:tooling": "node --test --test-concurrency=1 \"scripts/**/*.test.mjs\"",
+    "prepublishOnly": "node scripts/release/check-publish-context.mjs",
+    "docs:build": "pnpm build && tsc -p tsconfig.examples.json --noEmit && tsc -p tsconfig.documentation.json --noEmit && node scripts/documentation/build-documentation.mjs",
+    "docs:check": "pnpm docs:build && node scripts/documentation/check-documentation.mjs",
+    "package:pack": "node scripts/release/pack-candidate.mjs",
+    "package:consumer": "node scripts/release/check-consumer.mjs",
+    "package:check": "pnpm build && pnpm package:pack && pnpm package:consumer",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "check": "pnpm build && pnpm typecheck && pnpm lint:code && pnpm lint:duplicates && pnpm lint:dead-code && pnpm test:tooling && pnpm test:coverage && pnpm test:integration && pnpm package:pack && pnpm package:consumer && pnpm docs:check && pnpm format:check",
+    "release:check": "node scripts/release/publication/check-release.mjs",
+    "release:publish": "node scripts/release/publication/publish-candidate.mjs",
+    "package:cache-consumer": "node scripts/release/warm-consumer-cache.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karoly-pfaff/video-export.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "homepage": "https://karoly-pfaff.github.io/video-export/"
+}
